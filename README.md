@@ -2,34 +2,42 @@
 
 GUARDIAN is an Android-to-Android remote assistance project targeting support sessions over the public Internet.
 
-## Current repository state
+## Implemented in the current branch
 
-- [x] Native Android/Kotlin project scaffold
-- [x] GitHub Actions debug APK build workflow
-- [x] Portuguese-first starter screen
-- [x] Detailed implementation handoff for AntiGem
-- [ ] Genuine RustDesk Android engine integration
-- [ ] Authenticated pairing and Internet rendezvous/relay configuration
-- [ ] Consent-based screen sharing
-- [ ] User-enabled Accessibility input control
-- [ ] User-selected bidirectional file transfer
+- [x] Native Android/Kotlin app shell and Portuguese-first dashboard
+- [x] GitHub Actions debug APK workflow
+- [x] Android MediaProjection consent flow
+- [x] Foreground media-projection service with persistent notification
+- [x] Stop/release path for screen capture
+- [x] User-selected document picker (Storage Access Framework)
+- [x] Explicit Accessibility settings entry point and opt-in service declaration
+- [x] AntiGem implementation handoff
+
+## Not yet implemented / not yet verified
+
+- [ ] RustDesk Android engine integration
+- [ ] Authenticated pairing and Internet rendezvous/relay
+- [ ] Sending captured frames to a remote peer
+- [ ] Remote touch / gesture transport
+- [ ] Bidirectional file transfer
 - [ ] Two-device test over different Internet networks
+- [ ] Physical-device test on Android 14
 
-**This is not yet a working remote-control release.** The current app is a starter shell. Do not install or describe it as a complete remote support tool.
+**This is not yet a complete remote-control release.** The current capture service obtains frames locally after the Android consent dialog, but it does not transmit them. The pairing code currently displayed by the UI is local demonstration data and does not pair devices.
 
-## Continue implementation in AntiGem
+## Continue in AntiGem
 
-Open this repository in AntiGem and follow **[ANTIGEM_HANDOFF.md](ANTIGEM_HANDOFF.md)** from top to bottom. The handoff contains product requirements, architecture decisions, Android privacy constraints, implementation phases, and acceptance tests.
+See [ANTIGEM_HANDOFF.md](ANTIGEM_HANDOFF.md) for the full implementation requirements, architecture direction, privacy constraints, and acceptance tests. AntiGem should continue implementation in this repository rather than recreate the project.
 
 ## Architecture direction
 
-Use the genuine [RustDesk client](https://github.com/rustdesk/rustdesk) and [RustDesk OSS server](https://github.com/rustdesk/rustdesk-server) as the remote desktop engine where feasible. Do not invent a fake transport or claim Internet remote control works without testing.
+Integrate the genuine [RustDesk client](https://github.com/rustdesk/rustdesk) and [RustDesk OSS server](https://github.com/rustdesk/rustdesk-server) where feasible. Do not invent a fake transport or claim Internet remote control works without testing.
 
 RustDesk is licensed under AGPL-3.0. Preserve its license and notices and comply with the corresponding-source obligations for modified distributions.
 
-## Android privacy and consent
+## Android privacy
 
-Screen capture must use Android MediaProjection and the system consent flow. Remote input must require the device owner's manual Accessibility opt-in and an explicit, visible authenticated session. Keep a persistent notification and immediate disconnect control. No covert capture or permission bypass.
+Screen capture uses Android MediaProjection and explicit system consent. Remote input must require the device owner's manual Accessibility opt-in and an explicit, visible authenticated session. Keep a persistent notification and immediate disconnect control. No covert capture or permission bypass.
 
 ## Build
 
@@ -37,4 +45,4 @@ Open the project in Android Studio or a compatible Android IDE and build the `ap
 
 ## License
 
-GUARDIAN-specific code is intended to use Apache-2.0 unless a component requires another license. RustDesk-derived components remain subject to AGPL-3.0 and their upstream notices.
+GUARDIAN-specific code is intended to use Apache-2.0 unless a component requires another license. RustDesk-derived components remain subject to AGPL-3.0 and upstream notices.
