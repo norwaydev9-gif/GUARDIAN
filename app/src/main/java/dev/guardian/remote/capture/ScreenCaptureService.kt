@@ -20,6 +20,7 @@ import android.util.Log
 
 class ScreenCaptureService : Service() {
     private var projection: MediaProjection? = null
+    private var projectionCallback: MediaProjection.Callback? = null
     private var display: VirtualDisplay? = null
     private var reader: ImageReader? = null
 
@@ -46,7 +47,8 @@ class ScreenCaptureService : Service() {
             stopSelf()
             return START_NOT_STICKY
         }
-        // Android 14 requires a fresh user-approved projection token for each start.
+        // Release any previous session before using this fresh user-approved token.
+        releaseCapture()
         val manager = getSystemService(MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
         projection = manager.getMediaProjection(code, data)
         val metrics = DisplayMetrics()
@@ -56,12 +58,13 @@ class ScreenCaptureService : Service() {
         reader?.setOnImageAvailableListener({ source ->
             source.acquireLatestImage()?.close()
         }, null)
-        projection?.registerCallback(object : MediaProjection.Callback() {
+        projectionCallback = object : MediaProjection.Callback() {
             override fun onStop() {
                 Log.i(TAG, "MediaProjection stopped by system or user")
                 stopSelf()
             }
-        }, null)
+        }
+        projection?.registerCallback(projectionCallback!!, null)
         display = projection?.createVirtualDisplay(
             "GUARDIAN-screen",
             metrics.widthPixels,
@@ -87,7 +90,11 @@ class ScreenCaptureService : Service() {
         display?.release()
         reader?.setOnImageAvailableListener(null, null)
         reader?.close()
-        projection?.stop()
+        projection?.let { activeProjection ->
+            projectionCallback?.let { activeProjection.unregisterCallback(it) }
+            activeProjection.stop()
+        }
+        projectionCallback = null
         display = null
         reader = null
         projection = null
