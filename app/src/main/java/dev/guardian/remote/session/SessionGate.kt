@@ -12,7 +12,7 @@ class SessionGate {
         private set
 
     fun requestApproval(): Boolean {
-        if (state == State.ACTIVE || state == State.AWAITING_APPROVAL) return false
+        if (state != State.IDLE) return false
         state = State.AWAITING_APPROVAL
         return true
     }
