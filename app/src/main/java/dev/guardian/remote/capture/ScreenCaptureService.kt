@@ -46,6 +46,9 @@ class ScreenCaptureService : Service() {
             stopSelf()
             return START_NOT_STICKY
         }
+        // A repeated start must release the previous projection before creating
+        // another one. Android 14 requires a fresh user-approved projection token.
+        releaseCapture()
         val manager = getSystemService(MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
         projection = manager.getMediaProjection(code, data)
         val metrics = DisplayMetrics()
@@ -82,13 +85,18 @@ class ScreenCaptureService : Service() {
         }
     }
 
-    override fun onDestroy() {
+    private fun releaseCapture() {
         display?.release()
+        reader?.setOnImageAvailableListener(null, null)
         reader?.close()
         projection?.stop()
         display = null
         reader = null
         projection = null
+    }
+
+    override fun onDestroy() {
+        releaseCapture()
         super.onDestroy()
     }
 
