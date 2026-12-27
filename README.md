@@ -11,19 +11,34 @@ GUARDIAN is an Android-to-Android remote assistance project targeting support se
 - [x] Stop/release path for screen capture
 - [x] User-selected document picker (Storage Access Framework)
 - [x] Explicit Accessibility settings entry point and opt-in service declaration
+- [x] Local session approval gate with unit tests
+- [x] RustDesk Server OSS Docker Compose deployment template and setup guide
+- [x] Physical-device acceptance checklist
 - [x] AntiGem implementation handoff
 
 ## Not yet implemented / not yet verified
 
-- [ ] RustDesk Android engine integration
+- [ ] Genuine RustDesk Android client engine integration (Flutter + Rust/JNI upstream build)
 - [ ] Authenticated pairing and Internet rendezvous/relay
 - [ ] Sending captured frames to a remote peer
 - [ ] Remote touch / gesture transport
 - [ ] Bidirectional file transfer
 - [ ] Two-device test over different Internet networks
+- [ ] CI run verified and APK artifact downloaded/tested
 - [ ] Physical-device test on Android 14
 
 **This is not yet a complete remote-control release.** The current capture service obtains frames locally after the Android consent dialog, but it does not transmit them. The pairing code currently displayed by the UI is local demonstration data and does not pair devices.
+
+## Server deployment
+
+The official RustDesk Server OSS deployment template is in server/. Follow
+server/README.md; it requires a public VPS, DNS/IP, and firewall configuration.
+This deploys only the rendezvous/relay server, not the missing Android client engine.
+
+## Tests
+
+See TESTING.md. The local session-gate tests cover approval-state logic only;
+they do not provide network transport or remote control.
 
 ## Continue in AntiGem
 
