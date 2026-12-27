@@ -24,10 +24,12 @@ GUARDIAN is an Android-to-Android remote assistance project targeting support se
 - [ ] Remote touch / gesture transport
 - [ ] Bidirectional file transfer
 - [ ] Two-device test over different Internet networks
-- [ ] CI run verified and APK artifact downloaded/tested
+- [x] GitHub Actions CI verified: unit tests, Compose validation, and debug APK build passed on 2026-12-27 (run 52060061656)
+- [x] `guardian-debug-apk` artifact uploaded by CI (2,285,861 bytes; expires 2027-01-10)
+- [ ] APK downloaded and installed/tested on a physical Android device
 - [ ] Physical-device test on Android 14
 
-**This is not yet a complete remote-control release.** The current capture service obtains frames locally after the Android consent dialog, but it does not transmit them. The previous local demonstration PIN has been removed; no pairing code is shown until a real pairing engine exists.
+**This is not yet a complete remote-control release.** The CI build is green, but it only validates the current Android shell and unit tests; it does not validate a remote session. The current capture service obtains frames locally after the Android consent dialog, but it does not transmit them. The previous local demonstration PIN has been removed; no pairing code is shown until a real pairing engine exists.
 
 ## Server deployment
 
