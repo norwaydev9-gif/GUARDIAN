@@ -1,14 +1,15 @@
 package dev.guardian.remote
 
+import android.Manifest
 import android.app.Activity
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.media.projection.MediaProjectionManager
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
-import android.provider.Settings
 import android.view.Gravity
 import android.widget.Button
-import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -17,75 +18,155 @@ import dev.guardian.remote.capture.ScreenCaptureService
 
 class MainActivity : Activity() {
     private lateinit var status: TextView
-    private val captureRequest = 4101
-    private val fileRequest = 4102
+    private lateinit var permissionStatus: TextView
+
+    companion object {
+        private const val CAPTURE_REQUEST = 4101
+        private const val FILE_REQUEST = 4102
+        private const val NOTIFICATION_REQUEST = 4103
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
         val page = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(28, 36, 28, 28)
         }
         val scroll = ScrollView(this).apply { addView(page) }
+
         page.addView(TextView(this).apply {
             text = "GUARDIAN"
             textSize = 30f
             gravity = Gravity.CENTER
         })
         page.addView(TextView(this).apply {
-            text = "Assistência remota Android"
+            text = "Assistência familiar e remota"
             textSize = 16f
             gravity = Gravity.CENTER
-            setPadding(0, 8, 0, 24)
-        })
-        status = TextView(this).apply {
-            text = "Estado: sem sessão remota"
-            textSize = 15f
             setPadding(0, 8, 0, 20)
+        })
+
+        page.addView(section("Configuração inicial"))
+        page.addView(TextView(this).apply {
+            text = "Um único botão inicia a configuração. O Android apresenta os pedidos oficiais necessários; a pessoa que utiliza este telemóvel confirma cada autorização. Não existe autorização universal silenciosa."
+            textSize = 14f
+            setPadding(0, 4, 0, 12)
+        })
+        page.addView(action("Configurar GUARDIAN · autorizar e preparar") {
+            beginSetup()
+        })
+
+        permissionStatus = TextView(this).apply {
+            textSize = 13f
+            setPadding(0, 12, 0, 16)
+        }
+        page.addView(permissionStatus)
+
+        page.addView(section("Estado da sessão"))
+        status = TextView(this).apply {
+            text = "Sem partilha de ecrã ativa."
+            textSize = 15f
+            setPadding(0, 4, 0, 12)
         }
         page.addView(status)
-        page.addView(section("1 · Emparelhamento"))
-        page.addView(TextView(this).apply {
-            text = "O emparelhamento pela Internet ainda não está ligado ao motor RustDesk. Não é gerado um PIN falso: nenhum código local consegue ligar dois dispositivos nesta versão."
-            textSize = 14f
-            setPadding(0, 4, 0, 16)
-        })
-        page.addView(action("Partilhar ecrã (com autorização Android)") {
-            val manager = getSystemService(MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
-            startActivityForResult(manager.createScreenCaptureIntent(), captureRequest)
+
+        page.addView(action("Partilhar ecrã nesta sessão") {
+            requestScreenCapture()
         })
         page.addView(action("Parar partilha de ecrã") {
             stopService(Intent(this, ScreenCaptureService::class.java))
-            status.text = "Estado: captura parada"
+            status.text = "Partilha parada neste dispositivo."
         })
-        page.addView(section("2 · Controlo remoto"))
-        page.addView(action("Abrir definições de Acessibilidade") {
-            startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
-        })
-        page.addView(TextView(this).apply {
-            text = "O controlo remoto requer uma sessão autenticada e ativação manual do serviço pelo proprietário."
-            textSize = 13f
-            setPadding(0, 4, 0, 16)
-        })
-        page.addView(section("3 · Ficheiros"))
+
+        page.addView(section("Ficheiros"))
         page.addView(action("Escolher ficheiro") {
             val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
                 addCategory(Intent.CATEGORY_OPENABLE)
                 type = "*/*"
             }
-            startActivityForResult(intent, fileRequest)
+            startActivityForResult(intent, FILE_REQUEST)
         })
         page.addView(TextView(this).apply {
-            text = "O seletor Android limita o acesso ao ficheiro escolhido. A transferência remota será ligada ao motor remoto."
+            text = "O seletor do Android dá acesso apenas ao ficheiro escolhido. A transferência entre dispositivos ainda depende da integração do motor remoto."
             textSize = 13f
             setPadding(0, 4, 0, 16)
         })
-        page.addView(section("Privacidade"))
+
+        page.addView(section("O que falta"))
         page.addView(TextView(this).apply {
-            text = "Sem captura escondida. O Android pede autorização explícita para partilhar o ecrã. A partilha pode ser interrompida a qualquer momento."
+            text = "O motor de ligação RustDesk, o emparelhamento, o envio do ecrã, o controlo remoto e a transferência pela Internet ainda não estão integrados nesta versão. A ativação de Acessibilidade não é solicitada enquanto não existir uma função real que a utilize."
             textSize = 13f
         })
+
+        page.addView(section("Privacidade e segurança"))
+        page.addView(TextView(this).apply {
+            text = "A partilha de ecrã exige confirmação do Android em cada nova sessão. Uma notificação persistente indica quando a captura está ativa. A pessoa no dispositivo pode parar a partilha a qualquer momento. Não há captura escondida nem recolha de mensagens."
+            textSize = 13f
+        })
+
         setContentView(scroll)
+        refreshPermissionStatus()
+    }
+
+    private fun beginSetup() {
+        if (Build.VERSION.SDK_INT >= 33 &&
+            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) {
+            requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), NOTIFICATION_REQUEST)
+        } else {
+            refreshPermissionStatus()
+            requestScreenCapture()
+        }
+    }
+
+    private fun requestScreenCapture() {
+        val manager = getSystemService(MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
+        startActivityForResult(manager.createScreenCaptureIntent(), CAPTURE_REQUEST)
+    }
+
+    private fun refreshPermissionStatus() {
+        val notification = if (Build.VERSION.SDK_INT < 33 ||
+            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+        ) "Notificações: autorizadas" else "Notificações: por autorizar"
+        permissionStatus.text = "$notification\nPartilha de ecrã: o Android pede consentimento em cada sessão.\nFicheiros: acesso apenas aos documentos escolhidos."
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == NOTIFICATION_REQUEST) {
+            refreshPermissionStatus()
+            if (grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                requestScreenCapture()
+            } else {
+                status.text = "Configuração pausada: a autorização de notificações foi recusada. Pode tentar novamente."
+            }
+        }
+    }
+
+    @Deprecated("Deprecated in Android API; retained for broad IDE compatibility")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        when (requestCode) {
+            CAPTURE_REQUEST -> {
+                if (resultCode == RESULT_OK && data != null) {
+                    val service = Intent(this, ScreenCaptureService::class.java).apply {
+                        putExtra(ScreenCaptureService.EXTRA_RESULT_CODE, resultCode)
+                        putExtra(ScreenCaptureService.EXTRA_RESULT_DATA, data)
+                    }
+                    ContextCompat.startForegroundService(this, service)
+                    status.text = "Partilha autorizada e ativa neste dispositivo. A notificação GUARDIAN permanece visível."
+                } else {
+                    status.text = "Partilha não autorizada. Nenhuma captura foi iniciada."
+                }
+            }
+            FILE_REQUEST -> {
+                val uri: Uri? = data?.data
+                if (uri != null) {
+                    status.text = "Ficheiro selecionado: ${uri.lastPathSegment ?: "documento"} · ainda não transferido."
+                }
+            }
+        }
     }
 
     private fun section(value: String) = TextView(this).apply {
@@ -97,28 +178,5 @@ class MainActivity : Activity() {
     private fun action(label: String, onClick: () -> Unit) = Button(this).apply {
         text = label
         setOnClickListener { onClick() }
-    }
-
-    @Deprecated("Deprecated in Android API; retained for broad IDE compatibility")
-    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        super.onActivityResult(requestCode, resultCode, data)
-        when (requestCode) {
-            captureRequest -> {
-                if (resultCode == RESULT_OK && data != null) {
-                    val service = Intent(this, ScreenCaptureService::class.java).apply {
-                        putExtra(ScreenCaptureService.EXTRA_RESULT_CODE, resultCode)
-                        putExtra(ScreenCaptureService.EXTRA_RESULT_DATA, data)
-                    }
-                    ContextCompat.startForegroundService(this, service)
-                    status.text = "Estado: captura autorizada e ativa neste dispositivo"
-                } else status.text = "Estado: autorização recusada"
-            }
-            fileRequest -> {
-                val uri: Uri? = data?.data
-                if (uri != null) {
-                    status.text = "Ficheiro selecionado: " + (uri.lastPathSegment ?: "documento") + " · ainda não enviado"
-                }
-            }
-        }
     }
 }
