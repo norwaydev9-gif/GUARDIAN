@@ -27,7 +27,7 @@ GUARDIAN is an Android-to-Android remote assistance project targeting support se
 - [ ] CI run verified and APK artifact downloaded/tested
 - [ ] Physical-device test on Android 14
 
-**This is not yet a complete remote-control release.** The current capture service obtains frames locally after the Android consent dialog, but it does not transmit them. The pairing code currently displayed by the UI is local demonstration data and does not pair devices.
+**This is not yet a complete remote-control release.** The current capture service obtains frames locally after the Android consent dialog, but it does not transmit them. The previous local demonstration PIN has been removed; no pairing code is shown until a real pairing engine exists.
 
 ## Server deployment
 
