@@ -34,6 +34,8 @@ class SessionGateTest {
         val gate = SessionGate()
         gate.requestApproval()
         gate.approve()
+        gate.revoke()
+        assertFalse(gate.requestApproval())
         gate.resetAfterDisconnect()
         assertEquals(SessionGate.State.IDLE, gate.state)
         assertFalse(gate.maySendRemoteInput())
