@@ -26,8 +26,11 @@ Before starting another implementation pass, inspect these current components:
 - TESTING.md contains the two-device acceptance checklist.
 
 Do not re-add a fake local pairing PIN. Do not claim that the current app streams
-frames, performs remote taps, or transfers files. No physical-device test or
-successful CI run has been confirmed yet.
+frames, performs remote taps, or transfers files. A GitHub Actions run was verified
+on 2026-12-27: run 52060061656 completed successfully, including unit tests,
+Compose validation, and debug APK build. Artifact `guardian-debug-apk` was uploaded
+(2,285,861 bytes; expires 2027-01-10). The APK has not been downloaded or installed
+on a physical device, and no physical-device or two-network test has been confirmed.
 
 ## Product requirements
 
@@ -100,7 +103,7 @@ If full upstream integration cannot be completed in this environment, do not con
 
 ### Phase E — tests and release
 - Add unit/instrumentation tests for pairing validation, session state, permission denial, disconnect, and file transfer state.
-- Run Gradle tests and assembleDebug; fix all compile errors.
+- Run Gradle tests and assembleDebug; fix all compile errors. The current CI run 52060061656 passed these steps.
 - Run lint where feasible.
 - Add GitHub Actions CI for build and tests.
 - Produce an installable debug APK as a workflow artifact. Do not say it is tested on a physical phone unless it was.
