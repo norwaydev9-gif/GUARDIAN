@@ -7,6 +7,28 @@ Target: Android-to-Android remote assistance over the public Internet.
 Primary user device for testing: Samsung Galaxy A23, Android 14, One UI 6.1, ARM64, 4 GB RAM.
 The app must also support other Android devices wherever the Android platform permits.
 
+## Work already committed on main
+
+Before starting another implementation pass, inspect these current components:
+
+- Native Kotlin dashboard, MediaProjection consent flow, foreground capture
+  service, and stop path are in app/src/main.
+- The user-selected SAF file picker is present, but no file bytes are sent.
+- Accessibility is declared as opt-in but currently performs no remote input.
+- SessionGate is a local approval-state guard with JVM unit tests; it is not a
+  transport or authentication protocol.
+- server/ contains a RustDesk Server OSS Docker Compose template and deployment
+  guide. It still needs a public VPS, DNS/IP, firewall setup, and deployment.
+- docs/RUSTDESK_ANDROID_INTEGRATION.md documents why the genuine Flutter/Rust/JNI
+  client engine is not part of this Kotlin shell yet and the upstream fork path.
+- .github/workflows/android.yml runs unit tests and builds a debug APK, validates
+  the Compose file, and uploads guardian-debug-apk when the workflow succeeds.
+- TESTING.md contains the two-device acceptance checklist.
+
+Do not re-add a fake local pairing PIN. Do not claim that the current app streams
+frames, performs remote taps, or transfers files. No physical-device test or
+successful CI run has been confirmed yet.
+
 ## Product requirements
 
 GUARDIAN must provide:
