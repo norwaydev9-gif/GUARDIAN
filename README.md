@@ -44,6 +44,10 @@ they do not provide network transport or remote control.
 
 See [ANTIGEM_HANDOFF.md](ANTIGEM_HANDOFF.md) for the full implementation requirements, architecture direction, privacy constraints, and acceptance tests. AntiGem should continue implementation in this repository rather than recreate the project.
 
+## Genuine Android engine integration
+
+See [docs/RUSTDESK_ANDROID_INTEGRATION.md](docs/RUSTDESK_ANDROID_INTEGRATION.md) for the upstream Flutter/Rust/JNI build requirements and the recommended fork strategy. This is not yet integrated into this Kotlin shell.
+
 ## Architecture direction
 
 Integrate the genuine [RustDesk client](https://github.com/rustdesk/rustdesk) and [RustDesk OSS server](https://github.com/rustdesk/rustdesk-server) where feasible. Do not invent a fake transport or claim Internet remote control works without testing.
