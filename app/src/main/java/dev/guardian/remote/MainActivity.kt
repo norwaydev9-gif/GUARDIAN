@@ -12,10 +12,8 @@ import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
-import android.widget.Toast
 import androidx.core.content.ContextCompat
 import dev.guardian.remote.capture.ScreenCaptureService
-import java.security.SecureRandom
 
 class MainActivity : Activity() {
     private lateinit var status: TextView
@@ -46,11 +44,11 @@ class MainActivity : Activity() {
             setPadding(0, 8, 0, 20)
         }
         page.addView(status)
-        page.addView(section("1 · Preparar assistência"))
-        page.addView(action("Gerar código temporário local") {
-            val pin = (SecureRandom().nextInt(900000) + 100000).toString()
-            status.text = "Código local: $pin · não publicado num servidor"
-            Toast.makeText(this, "Código local de demonstração; ainda não emparelha pela Internet.", Toast.LENGTH_LONG).show()
+        page.addView(section("1 · Emparelhamento"))
+        page.addView(TextView(this).apply {
+            text = "O emparelhamento pela Internet ainda não está ligado ao motor RustDesk. Não é gerado um PIN falso: nenhum código local consegue ligar dois dispositivos nesta versão."
+            textSize = 14f
+            setPadding(0, 4, 0, 16)
         })
         page.addView(action("Partilhar ecrã (com autorização Android)") {
             val manager = getSystemService(MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
