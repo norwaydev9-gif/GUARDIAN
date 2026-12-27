@@ -36,7 +36,12 @@ class ScreenCaptureService : Service() {
         } else startForeground(NOTIFICATION_ID, notification)
 
         val code = intent?.getIntExtra(EXTRA_RESULT_CODE, 0) ?: 0
-        val data = intent?.getParcelableExtra<Intent>(EXTRA_RESULT_DATA)
+        val data: Intent? = if (Build.VERSION.SDK_INT >= 33) {
+            intent?.getParcelableExtra(EXTRA_RESULT_DATA, Intent::class.java)
+        } else {
+            @Suppress("DEPRECATION")
+            intent?.getParcelableExtra(EXTRA_RESULT_DATA)
+        }
         if (code == 0 || data == null) {
             stopSelf()
             return START_NOT_STICKY
@@ -47,6 +52,12 @@ class ScreenCaptureService : Service() {
         @Suppress("DEPRECATION")
         (getSystemService(WINDOW_SERVICE) as WindowManager).defaultDisplay.getRealMetrics(metrics)
         reader = ImageReader.newInstance(metrics.widthPixels, metrics.heightPixels, PixelFormat.RGBA_8888, 2)
+        projection?.registerCallback(object : MediaProjection.Callback() {
+            override fun onStop() {
+                Log.i(TAG, "MediaProjection stopped by system or user")
+                stopSelf()
+            }
+        }, null)
         display = projection?.createVirtualDisplay(
             "GUARDIAN-screen",
             metrics.widthPixels,
@@ -57,12 +68,6 @@ class ScreenCaptureService : Service() {
             null,
             null
         )
-        projection?.registerCallback(object : MediaProjection.Callback() {
-            override fun onStop() {
-                Log.i(TAG, "MediaProjection stopped by system or user")
-                stopSelf()
-            }
-        }, null)
         Log.i(TAG, "Consent-based capture started; remote transport is not connected yet")
         return START_NOT_STICKY
     }
